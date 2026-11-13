@@ -19,13 +19,37 @@ public class CookieCutter
     [Column(TypeName = "decimal(6,2)")]
     public decimal? WidthInches { get; set; }
 
-    [Required]
-    [MaxLength(30)]
-    public string Type { get; set; } = string.Empty;
+    /// <summary>Longer of length/width. Computed by the database; read-only.</summary>
+    [Column(TypeName = "decimal(6,2)")]
+    public decimal? MaxDimensionInches { get; private set; }
+
+    public int MaterialId { get; set; }
+    public Material Material { get; set; } = null!;
+
+    [MaxLength(100)]
+    public string? Brand { get; set; }
+
+    [MaxLength(25)]
+    public string? Color { get; set; }
+
+    /// <summary>True if the cutter also presses a design into the top of the cookie.</summary>
+    public bool HasImprint { get; set; }
+
+    public int? ToteId { get; set; }
+    public Tote? Tote { get; set; }
+
+    public int? SetId { get; set; }
+    public CookieCutterSet? Set { get; set; }
+
+    /// <summary>Position within the set (for example, largest = 1).</summary>
+    public int? SetSortOrder { get; set; }
 
     public string? Comments { get; set; }
 
     public DateOnly? DateAcquired { get; set; }
+
+    [MaxLength(500)]
+    public string? ImageUrl { get; set; }
 
     public DateTime CreatedAt { get; set; }
 
@@ -37,6 +61,5 @@ public class CookieCutter
     [MaxLength(100)]
     public string? UpdatedBy { get; set; }
 
-    [MaxLength(500)]
-    public string? ImageUrl { get; set; }
+    public List<CookieCutterTag> CookieCutterTags { get; set; } = new();
 }

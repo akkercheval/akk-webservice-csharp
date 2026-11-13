@@ -5,7 +5,7 @@ A RESTful API built with ASP.NET Core 9, Entity Framework Core, and SQL Server. 
 ## Prerequisites
 
 - [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- SQL Server instance with the `akk_kercheval` database created (see `akk_kercheval CookieCutters table create.sql` in the parent folder)
+- SQL Server instance with the `akk_kercheval` database created (see `akk_kercheval CookieCutters schema v2.sql` in this folder)
 
 ## Running Locally
 
@@ -28,21 +28,34 @@ Connection string and auth settings are in `appsettings.json`:
 
 ## API Endpoints
 
-### Public (no authentication required)
+Reads (GET) are public. Writes (POST/PUT/DELETE) require a Bearer token. The full list with
+request bodies is in `akk api end points.txt` in the parent folder.
 
-| Method | Route | Description |
-|--------|-------|-------------|
-| GET | `/api/cookiecutters` | List all cookie cutters (sorted by name) |
-| GET | `/api/cookiecutters/{id}` | Get a single cookie cutter by ID |
-| GET | `/api/cookiecutters/search?name=term` | Search cookie cutters by name (partial match) |
+| Area | Routes |
+|------|--------|
+| Cookie cutters | `/api/cookiecutters`, `/api/cookiecutters/{id}`, `/api/cookiecutters/search`, `PUT /api/cookiecutters/{id}/tags` |
+| Materials | `/api/materials`, `/api/materials/{id}` |
+| Totes | `/api/totes`, `/api/totes/{id}` |
+| Sets | `/api/sets`, `/api/sets/{id}` (detail includes its cutters in set order) |
+| Tags | `/api/tags`, `/api/tags/{id}` (`?category=Occasion\|Subject\|Style`) |
+| Duplicates | `/api/duplicates`, `POST /api/duplicates`, `DELETE /api/duplicates/{idA}/{idB}` |
 
-### Protected (requires Bearer token)
+### Searching cookie cutters
 
-| Method | Route | Description |
-|--------|-------|-------------|
-| POST | `/api/cookiecutters` | Create a new cookie cutter |
-| PUT | `/api/cookiecutters/{id}` | Update an existing cookie cutter |
-| DELETE | `/api/cookiecutters/{id}` | Delete a cookie cutter |
+`GET /api/cookiecutters/search` takes any combination of these filters (all must match):
+
+| Parameter | Meaning |
+|-----------|---------|
+| `name` | Partial match on name |
+| `q` | Free text across name, brand, color, comments, tag names and tag synonyms |
+| `tag` (repeatable) | Tag name or synonym, e.g. `tag=Christmas&tag=tree` |
+| `tagId` (repeatable) | Tag id |
+| `minSize`, `maxSize` | Longer of length/width, in inches |
+| `materialId`, `color`, `hasImprint`, `toteId`, `setId` | Exact match |
+| `hasDuplicates` | `true` = only cutters in a duplicate pair, `false` = only those not in one |
+| `page`, `pageSize` | Optional paging (max page size 500) |
+
+The total number of matches is returned in the `X-Total-Count` response header.
 
 ### Authentication
 

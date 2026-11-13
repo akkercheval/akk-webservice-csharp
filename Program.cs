@@ -22,6 +22,11 @@ builder.Services.AddDbContext<AkkDbContext>(options =>
 
 // Register application services
 builder.Services.AddScoped<ICookieCutterService, CookieCutterService>();
+builder.Services.AddScoped<IMaterialService, MaterialService>();
+builder.Services.AddScoped<IToteService, ToteService>();
+builder.Services.AddScoped<ITagService, TagService>();
+builder.Services.AddScoped<ICookieCutterSetService, CookieCutterSetService>();
+builder.Services.AddScoped<IDuplicateService, DuplicateService>();
 
 // Configure JWT authentication
 var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()!;
@@ -51,7 +56,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins("http://localhost:3000", "http://localhost:5173")
               .AllowAnyHeader()
-              .AllowAnyMethod();
+              .AllowAnyMethod()
+              .WithExposedHeaders("X-Total-Count");
     });
 });
 
